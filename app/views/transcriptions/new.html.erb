@@ -1,0 +1,46 @@
+<div data-controller="transcription" class="max-w-3xl mx-auto mt-8 space-y-6">
+  <h1 class="text-2xl font-bold mb-4">Voice Transcription & Summary</h1>
+
+  <div class="space-x-4">
+    <button
+      data-transcription-target="startBtn"
+      data-action="click->transcription#startListening"
+      class="px-4 py-2 bg-green-600 text-white rounded"
+    >
+      Start Listening
+    </button>
+
+    <button
+      data-transcription-target="stopBtn"
+      data-action="click->transcription#stopListening"
+      class="px-4 py-2 bg-red-600 text-white rounded"
+      disabled
+    >
+      Stop Listening
+    </button>
+  </div>
+
+  <div>
+    <h2 class="font-semibold mb-1">Live transcription:</h2>
+    <div
+      data-transcription-target="live"
+      class="border rounded p-3 min-h-[80px] bg-gray-50"
+    ></div>
+  </div>
+
+  <div>
+    <h2 class="font-semibold mb-1">Full transcription:</h2>
+    <div
+      data-transcription-target="full"
+      class="border rounded p-3 min-h-[80px] bg-white"
+    ></div>
+  </div>
+
+  <div>
+    <h2 class="font-semibold mb-1">Summary:</h2>
+    <div
+      data-transcription-target="summary"
+      class="border rounded p-3 min-h-[80px] bg-white"
+    ></div>
+  </div>
+</div>
