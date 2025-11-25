@@ -12,23 +12,30 @@ class SummarizationService
     # If input is too short, skip LLM to save tokens
     return @text if @text.length < 50
 
-    response = @client.chat(
-      parameters: {
-        model: "gpt-4o-mini",
-        temperature: 0.3,
-        messages: [
-          {
-            role: "system",
-            content: "You summarize spoken conversations into 3–5 short bullet points."
-          },
-          {
-            role: "user",
-            content: @text
-          }
-        ]
-      }
-    )
+    begin
+      response = @client.chat(
+        parameters: {
+          model: "gpt-4o-mini",
+          temperature: 0.3,
+          messages: [
+            {
+              role: "system",
+              content: "You summarize spoken conversations into 3–5 short bullet points."
+            },
+            {
+              role: "user",
+              content: @text
+            }
+          ]
+        }
+      )
 
-    response.dig("choices", 0, "message", "content").to_s.strip
+      response.dig("choices", 0, "message", "content").to_s.strip
+    rescue Faraday::TooManyRequestsError
+      "Summary temporarily unavailable due to API rate limits."
+    rescue => e
+      Rails.logger.error("OpenAI Error: #{e.message}")
+      "Summary could not be generated."
+    end
   end
 end

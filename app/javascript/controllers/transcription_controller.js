@@ -71,44 +71,67 @@ export default class extends Controller {
   }
 
   stopListening(event) {
-    event.preventDefault()
-    if (!this.recognition || !this.isListening) return
+    event.preventDefault();
+    debugger
+    if (!this.recognition || !this.isListening) return;
 
-    this.recognition.stop()
-    this.isListening = false
-    this.startBtnTarget.disabled = false
-    this.stopBtnTarget.disabled = true
+    // Immediately update UI to show that recording has stopped
+    this.isListening = false;
+    this.startBtnTarget.disabled = false;
+    this.stopBtnTarget.disabled = true;
 
-    const text = this.fullText.trim()
-    if (text.length === 0) return
+    this.liveTarget.textContent = "Finalizing transcription...";
 
-    this.fullTarget.textContent = "Saving & summarizing..."
-    this.summaryTarget.textContent = ""
+    try {
+      this.recognition.stop();  // This will take a few seconds to fully stop
+    } catch (e) {
+      console.warn("Recognition stop error:", e);
+    }
 
+    // Add fallback to handle delay from browser Speech API
+    setTimeout(() => {
+    }, 800);
+
+    // Check if there's text to send
+    const text = this.fullText.trim();
+    if (!text) {
+      this.fullTarget.textContent = "No speech detected.";
+      console.log("⚠ No text captured to send to Rails API.");
+      return;
+    }
+
+
+    // Show saving message
+    this.fullTarget.textContent = "Saving & summarizing...";
+    this.summaryTarget.textContent = "";
+
+    // Send to backend
     fetch("/transcriptions", {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
-        "X-CSRF-Token": this.getMetaValue("csrf-token")
+        "X-CSRF-Token": this.getMetaValue("csrf-token"),
       },
-      body: JSON.stringify({ text: text })
+      body: JSON.stringify({ text }),
     })
-      .then((response) => response.json())
+      .then((response) => {
+        return response.json();
+      })
       .then((data) => {
         if (data.error || data.errors) {
-          this.fullTarget.textContent =
-            "Error: " + (data.error || data.errors.join(", "))
-          return
+          this.fullTarget.textContent = `Error: ${
+            data.error || data.errors.join(", ")
+          }`;
+          return;
         }
 
-        this.fullTarget.textContent = data.text || ""
+        this.fullTarget.textContent = data.text || "";
         this.summaryTarget.textContent =
-          data.summary || "No summary returned from server."
+          data.summary || "No summary returned from server.";
       })
       .catch((error) => {
-        console.error(error)
-        this.fullTarget.textContent = "Error talking to server."
-      })
+        this.fullTarget.textContent = "Error talking to server.";
+      });
   }
 
   getMetaValue(name) {
